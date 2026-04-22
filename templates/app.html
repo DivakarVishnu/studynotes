@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StudyNotes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/css/app.css"/>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">📚</div>
+    <span>StudyNotes</span>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" data-page="dashboard" onclick="showPage('dashboard')">
+      <span class="nav-icon">⚡</span><span>Dashboard</span>
+    </a>
+    <a href="#" class="nav-item" data-page="notes" onclick="showPage('notes')">
+      <span class="nav-icon">📝</span><span>Notes</span>
+    </a>
+    <a href="#" class="nav-item" data-page="todos" onclick="showPage('todos')">
+      <span class="nav-icon">✅</span><span>Goals & Tasks</span>
+    </a>
+    <a href="#" class="nav-item" data-page="tracker" onclick="showPage('tracker')">
+      <span class="nav-icon">📊</span><span>Study Tracker</span>
+    </a>
+    <a href="#" class="nav-item" data-page="ai" onclick="showPage('ai')">
+      <span class="nav-icon">🤖</span><span>AI Assistant</span>
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="#" class="nav-item" data-page="settings" onclick="showPage('settings')">
+      <span class="nav-icon">⚙️</span><span>Settings</span>
+    </a>
+    <button class="nav-item logout-btn" onclick="doLogout()">
+      <span class="nav-icon">🚪</span><span>Logout</span>
+    </button>
+  </div>
+</aside>
+
+<!-- Mobile overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- Main content -->
+<main class="main-content">
+  <header class="topbar">
+    <button class="hamburger" onclick="toggleSidebar()">☰</button>
+    <div class="topbar-title" id="pageTitle">Dashboard</div>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+      <div class="user-avatar" id="userAvatar">?</div>
+    </div>
+  </header>
+
+  <!-- Dashboard Page -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <h2 id="greeting">Good morning! 👋</h2>
+      <p class="subtitle" id="todayDate"></p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card glass">
+        <div class="stat-icon">📝</div>
+        <div class="stat-value" id="stat-notes">0</div>
+        <div class="stat-label">Total Notes</div>
+      </div>
+      <div class="stat-card glass">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value" id="stat-tasks">0/0</div>
+        <div class="stat-label">Tasks Today</div>
+      </div>
+      <div class="stat-card glass">
+        <div class="stat-icon">🔥</div>
+        <div class="stat-value" id="stat-streak">0</div>
+        <div class="stat-label">Day Streak</div>
+      </div>
+      <div class="stat-card glass">
+        <div class="stat-icon">⏱️</div>
+        <div class="stat-value" id="stat-hours">0h</div>
+        <div class="stat-label">Study This Month</div>
+      </div>
+    </div>
+    <div class="dashboard-grid">
+      <div class="dash-card glass" id="dash-chart-card">
+        <h3 class="card-title">Weekly Study Activity</h3>
+        <div class="chart-wrap">
+          <canvas id="weeklyChart" height="160"></canvas>
+        </div>
+      </div>
+      <div class="dash-card glass">
+        <h3 class="card-title">Today's Tasks</h3>
+        <div id="dash-todos-list" class="dash-todos"></div>
+        <button class="btn-sm" onclick="showPage('todos')" style="margin-top:12px">View All →</button>
+      </div>
+    </div>
+    <div class="dash-card glass" style="margin-top:20px">
+      <h3 class="card-title">Recent Notes</h3>
+      <div id="dash-recent-notes" class="recent-notes-grid"></div>
+    </div>
+  </div>
+
+  <!-- Notes Page -->
+  <div class="page" id="page-notes">
+    <div class="page-header">
+      <h2>My Notes</h2>
+      <button class="btn-primary" onclick="newNote()">+ New Note</button>
+    </div>
+    <div class="notes-layout">
+      <div class="notes-sidebar" id="notesList"></div>
+      <div class="editor-area" id="editorArea">
+        <div class="editor-empty">
+          <div style="font-size:3rem">📝</div>
+          <p>Select a note or create a new one</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Todos Page -->
+  <div class="page" id="page-todos">
+    <div class="page-header">
+      <h2>Goals & Tasks</h2>
+      <input type="date" id="todoDatePicker" class="date-picker" onchange="loadTodos()"/>
+    </div>
+    <div class="todos-layout">
+      <div class="glass todo-main">
+        <div class="todo-input-row">
+          <input type="text" id="todoInput" placeholder="Add a new goal or task…" class="todo-input" onkeydown="if(event.key==='Enter')addTodo()"/>
+          <button class="btn-primary" onclick="addTodo()">Add</button>
+        </div>
+        <div id="todoProgress" class="progress-bar-wrap" style="display:none">
+          <div class="progress-label"><span id="progressText">0 / 0 completed</span></div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+        <div id="todoList" class="todo-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tracker Page -->
+  <div class="page" id="page-tracker">
+    <div class="page-header">
+      <h2>Study Tracker</h2>
+    </div>
+    <div class="tracker-layout">
+      <div class="glass log-form-card">
+        <h3 class="card-title">Log Study Session</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="logDate" class="input-field"/>
+          </div>
+          <div class="form-group">
+            <label>Duration (minutes)</label>
+            <input type="number" id="logDuration" placeholder="e.g. 60" class="input-field" min="1" max="720"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Subject / Topic</label>
+          <input type="text" id="logSubject" placeholder="e.g. Math, Physics, Coding…" class="input-field"/>
+        </div>
+        <div class="form-group">
+          <label>Notes (optional)</label>
+          <textarea id="logNotes" placeholder="What did you cover today?" class="input-field" rows="3"></textarea>
+        </div>
+        <button class="btn-primary" onclick="addStudyLog()">Log Session</button>
+      </div>
+      <div class="glass log-history-card">
+        <h3 class="card-title">Recent Sessions</h3>
+        <div id="studyLogList" class="study-log-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Page -->
+  <div class="page" id="page-ai">
+    <div class="page-header">
+      <h2>AI Assistant</h2>
+      <span class="badge-ai">Powered by Claude</span>
+    </div>
+    <div class="ai-layout">
+      <div class="ai-actions glass">
+        <h3 class="card-title">Quick Actions</h3>
+        <p style="font-size:0.85rem;color:var(--muted);margin-bottom:16px">Select a note and run AI actions on it</p>
+        <select id="aiNoteSelect" class="input-field" style="margin-bottom:12px"></select>
+        <div class="ai-btn-grid">
+          <button class="ai-action-btn" onclick="aiAction('summarize')">📋 Summarize Note</button>
+          <button class="ai-action-btn" onclick="aiAction('improve')">💡 Suggest Improvements</button>
+          <button class="ai-action-btn" onclick="aiAction('generate')">✨ Generate Study Notes</button>
+        </div>
+        <div id="aiActionResult" class="ai-result" style="display:none"></div>
+      </div>
+      <div class="ai-chat glass">
+        <h3 class="card-title">Chat with AI</h3>
+        <div id="chatMessages" class="chat-messages"></div>
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" class="chat-input" placeholder="Ask anything about your studies…" onkeydown="if(event.key==='Enter')sendChat()"/>
+          <button class="btn-primary" onclick="sendChat()">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Page -->
+  <div class="page" id="page-settings">
+    <div class="page-header">
+      <h2>Settings</h2>
+    </div>
+    <div class="settings-layout">
+      <div class="glass settings-card">
+        <h3 class="card-title">API Configuration</h3>
+        <p style="color:var(--muted);font-size:0.875rem;margin-bottom:16px;line-height:1.6">
+          Enter your <strong>Anthropic API key</strong> to enable the AI assistant.
+          Get one free at <a href="https://console.anthropic.com" target="_blank" style="color:var(--accent)">console.anthropic.com</a>
+        </p>
+        <div class="form-group">
+          <label>Anthropic API Key</label>
+          <input type="password" id="apiKeyInput" class="input-field" placeholder="sk-ant-api03-…"/>
+        </div>
+        <button class="btn-primary" onclick="saveApiKey()">Save Key</button>
+        <p id="apiKeySaved" style="color:#43e8d8;font-size:0.85rem;margin-top:10px;display:none">✓ Key saved locally</p>
+      </div>
+      <div class="glass settings-card">
+        <h3 class="card-title">Account</h3>
+        <div id="accountInfo" style="color:var(--muted);font-size:0.9rem;line-height:2"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Note Editor Modal -->
+<div class="modal-overlay" id="editorModal" style="display:none">
+  <div class="modal-content editor-modal">
+    <div class="modal-header">
+      <input type="text" id="noteTitle" class="note-title-input" placeholder="Note title…"/>
+      <div class="modal-actions">
+        <button class="btn-icon" onclick="exportPDF()" title="Export PDF">📄</button>
+        <button class="btn-icon ai-btn" onclick="quickAiSummarize()" title="AI Summarize">🤖</button>
+        <button class="btn-primary btn-sm" onclick="saveNote()">Save</button>
+        <button class="btn-icon" onclick="closeEditor()">✕</button>
+      </div>
+    </div>
+    <div class="toolbar" id="editorToolbar">
+      <button class="tool-btn" onclick="fmt('bold')" title="Bold"><b>B</b></button>
+      <button class="tool-btn" onclick="fmt('italic')" title="Italic"><i>I</i></button>
+      <button class="tool-btn" onclick="fmt('underline')" title="Underline"><u>U</u></button>
+      <div class="tool-sep"></div>
+      <button class="tool-btn" onclick="fmtBlock('h1')" title="Heading 1">H1</button>
+      <button class="tool-btn" onclick="fmtBlock('h2')" title="Heading 2">H2</button>
+      <button class="tool-btn" onclick="fmtBlock('h3')" title="Heading 3">H3</button>
+      <div class="tool-sep"></div>
+      <button class="tool-btn" onclick="fmt('insertUnorderedList')" title="Bullet list">• List</button>
+      <button class="tool-btn" onclick="fmt('insertOrderedList')" title="Numbered list">1. List</button>
+      <div class="tool-sep"></div>
+      <button class="tool-btn" onclick="document.getElementById('imageUploadInput').click()" title="Insert image">🖼️</button>
+      <input type="file" id="imageUploadInput" accept="image/*" style="display:none" onchange="insertImage(this)"/>
+      <div class="tool-sep"></div>
+      <input type="color" id="colorPicker" value="#6c63ff" onchange="fmt('foreColor', this.value)" style="width:28px;height:28px;border:none;background:none;cursor:pointer;padding:2px;border-radius:6px"/>
+    </div>
+    <div id="noteEditor" class="note-editor" contenteditable="true" spellcheck="true"></div>
+    <div class="editor-footer">
+      <input type="text" id="noteTags" class="tags-input" placeholder="Tags (comma separated)"/>
+      <span id="saveStatus" class="save-status"></span>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
