@@ -1,2 +1,4 @@
-gunicorn==25.3.0
-packaging==26.1
+flask
+gunicorn
+pillow
+weasyprint
